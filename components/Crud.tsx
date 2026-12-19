@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { sb, me } from '@/lib/supabase'
+import { Empty } from '@/components/Tunas'
 // fields: {k,l,t?,req?,min?,opts?:string[]|{table,label}, noEdit?}  cols: [label, (row)=>node]
 export default function Crud({ table, title, fields, cols, select = '*', initialQty, extra }: any) {
   const [rows, setRows] = useState<any[]>([]), [opts, setOpts] = useState<any>({}), [ed, setEd] = useState<any>(null), [err, setErr] = useState(''), [q, setQ] = useState(''), [admin, setAdmin] = useState(false)
@@ -41,5 +42,5 @@ export default function Crud({ table, title, fields, cols, select = '*', initial
       <p><button className="btn" onClick={save}>Simpan</button> <button className="btn o" onClick={() => setEd(null)}>Batal</button></p></div>}
     <div className="tw"><table><thead><tr>{cols.map((c: any) => <th key={c[0]}>{c[0]}</th>)}<th></th></tr></thead><tbody>
       {shown.map(r => <tr key={r.id}>{cols.map((c: any) => <td key={c[0]}>{c[1](r)}</td>)}<td><button className="btn s o" onClick={() => setEd(r)}>Edit</button> {extra && extra(r, load, setErr)} {admin && <button className="btn s d" onClick={() => del(r.id)}>Delete</button>}</td></tr>)}
-      {!shown.length && <tr><td colSpan={cols.length + 1}>Belum ada data. Klik Add untuk menambahkan.</td></tr>}</tbody></table></div></>
+      {!shown.length && <tr><td colSpan={cols.length + 1}><Empty text="Belum ada data. Klik Add untuk menambahkan." size={90} /></td></tr>}</tbody></table></div></>
 }

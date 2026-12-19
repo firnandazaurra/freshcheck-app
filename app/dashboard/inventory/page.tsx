@@ -1,5 +1,6 @@
 'use client'
 import Crud from '@/components/Crud'
+import { Empty } from '@/components/Tunas'
 import { sb, me } from '@/lib/supabase'
 const G = (g: string) => <span className={'b ' + (g || 'N')}>{g ? 'Grade ' + g : 'Not inspected'}</span>
 async function move(r: any, load: () => void, setErr: (s: string) => void) {
@@ -20,5 +21,5 @@ import { useEffect, useState } from 'react'
 function Moves() {
   const [m, setM] = useState<any[]>([])
   useEffect(() => { sb.from('stock_movements').select('*,inventory_batches(batch_code)').order('created_at', { ascending: false }).limit(15).then(({ data }) => setM(data || [])) }, [])
-  return <div className="tw"><table><thead><tr><th>Waktu</th><th>Batch</th><th>Tipe</th><th>Qty</th><th>Catatan</th></tr></thead><tbody>{m.map(x => <tr key={x.id}><td>{new Date(x.created_at).toLocaleString('id-ID')}</td><td>{x.inventory_batches?.batch_code}</td><td>{x.movement_type}</td><td>{x.quantity}</td><td>{x.note}</td></tr>)}{!m.length && <tr><td colSpan={5}>Belum ada pergerakan stok.</td></tr>}</tbody></table></div>
+  return <div className="tw"><table><thead><tr><th>Waktu</th><th>Batch</th><th>Tipe</th><th>Qty</th><th>Catatan</th></tr></thead><tbody>{m.map(x => <tr key={x.id}><td>{new Date(x.created_at).toLocaleString('id-ID')}</td><td>{x.inventory_batches?.batch_code}</td><td>{x.movement_type}</td><td>{x.quantity}</td><td>{x.note}</td></tr>)}{!m.length && <tr><td colSpan={5}><Empty text="Belum ada pergerakan stok." size={90} /></td></tr>}</tbody></table></div>
 }

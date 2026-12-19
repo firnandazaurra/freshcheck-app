@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { sb } from '@/lib/supabase'
+import { Empty } from '@/components/Tunas'
 export default function Reports() {
   const [days, setDays] = useState(30), [ins, setIns] = useState<any[]>([]), [mv, setMv] = useState<any[]>([]), [bt, setBt] = useState<any[]>([]), [err, setErr] = useState('')
   useEffect(() => { const from = days ? new Date(Date.now() - days * 864e5).toISOString() : '1970-01-01'; (async () => {
@@ -13,6 +14,6 @@ export default function Reports() {
   const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID')
   return <><div className="row"><h2>Reports & Analytics</h2><select style={{ width: 130 }} value={days} onChange={e => setDays(+e.target.value)}><option value={7}>7 hari</option><option value={30}>30 hari</option><option value={0}>Semua</option></select><button className="btn" onClick={csv}>Export CSV</button></div>{err && <p className="err">{err}</p>}
     <div className="kpis"><div className="card"><b>{ins.length}</b>Inspections</div><div className="card"><b>{rp(val)}</b>Inventory value</div><div className="card"><b>{rp(risk)}</b>At-risk value</div><div className="card"><b>{gr('A')}/{gr('B')}/{gr('C')}</b>Grade A/B/C</div></div>
-    <h3>Supplier quality</h3><div className="tw"><table><thead><tr><th>Supplier</th><th>Inspections</th><th>Grade A %</th></tr></thead><tbody>{Object.entries(sup).map(([n, s]: any) => <tr key={n}><td>{n}</td><td>{s.n}</td><td>{Math.round(s.a / s.n * 100)}%</td></tr>)}{!Object.keys(sup).length && <tr><td colSpan={3}>Belum ada data.</td></tr>}</tbody></table></div>
-    <h3>Stock movements</h3><div className="tw"><table><thead><tr><th>Waktu</th><th>Batch</th><th>Tipe</th><th>Qty</th><th>Catatan</th></tr></thead><tbody>{mv.map(m => <tr key={m.id}><td>{new Date(m.created_at).toLocaleString('id-ID')}</td><td>{m.inventory_batches?.batch_code}</td><td>{m.movement_type}</td><td>{m.quantity}</td><td>{m.note}</td></tr>)}{!mv.length && <tr><td colSpan={5}>Belum ada data.</td></tr>}</tbody></table></div></>
+    <h3>Supplier quality</h3><div className="tw"><table><thead><tr><th>Supplier</th><th>Inspections</th><th>Grade A %</th></tr></thead><tbody>{Object.entries(sup).map(([n, s]: any) => <tr key={n}><td>{n}</td><td>{s.n}</td><td>{Math.round(s.a / s.n * 100)}%</td></tr>)}{!Object.keys(sup).length && <tr><td colSpan={3}><Empty text="Belum ada data." size={90} /></td></tr>}</tbody></table></div>
+    <h3>Stock movements</h3><div className="tw"><table><thead><tr><th>Waktu</th><th>Batch</th><th>Tipe</th><th>Qty</th><th>Catatan</th></tr></thead><tbody>{mv.map(m => <tr key={m.id}><td>{new Date(m.created_at).toLocaleString('id-ID')}</td><td>{m.inventory_batches?.batch_code}</td><td>{m.movement_type}</td><td>{m.quantity}</td><td>{m.note}</td></tr>)}{!mv.length && <tr><td colSpan={5}><Empty text="Belum ada data." size={90} /></td></tr>}</tbody></table></div></>
 }

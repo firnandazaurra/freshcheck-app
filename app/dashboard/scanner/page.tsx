@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { sb } from '@/lib/supabase'
 import { saveInspection } from '@/lib/saveInspection'
+import { Empty } from '@/components/Tunas'
 export default function Scanner() {
   const vid = useRef<HTMLVideoElement>(null), cv = useRef<HTMLCanvasElement>(null), stream = useRef<MediaStream | null>(null)
   const [prods, setProds] = useState<any[]>([]), [bats, setBats] = useState<any[]>([]), [pid, setPid] = useState(''), [bid, setBid] = useState(''), [have, setHave] = useState(false), [live, setLive] = useState(false)
@@ -27,14 +28,14 @@ export default function Scanner() {
     try { const id = await saveInspection({ product_id: pid, batch_id: bid, grade, defects: grade === res.g ? res.defects : [...res.defects, 'Manual override'], override: grade !== res.g, mode: 'demo', files: file ? [file] : [] }); setOk('Inspeksi tersimpan: ' + id + (bid ? '. Grade batch diperbarui.' : '')); setRes(null); setHave(false); setFile(null) }
     catch (e: any) { setErr(e.message) } setBusy(false)
   }
-  return <><h2>AI Freshness Scanner</h2><p style={{ background: '#fff4e0', borderLeft: '4px solid var(--am)', padding: 10 }}><b>Demo Analysis.</b> Hasil berasal dari analisis warna sederhana, bukan model AI terlatih, dan tanpa confidence score. Foto hanya menunjukkan kondisi visual, bukan kondisi internal atau keamanan pangan. Satu foto tidak mewakili seluruh batch; lakukan beberapa inspeksi sampel.</p>
-    {err && <p className="err">{err}</p>}{ok && <p style={{ color: 'var(--g)' }}>{ok}</p>}
+  return <><h2>AI Freshness Scanner</h2><p className="note"><b>Demo Analysis.</b> Hasil berasal dari analisis warna sederhana, bukan model AI terlatih, dan tanpa confidence score. Foto hanya menunjukkan kondisi visual, bukan kondisi internal atau keamanan pangan. Satu foto tidak mewakili seluruh batch; lakukan beberapa inspeksi sampel.</p>
+    {err && <p className="err">{err}</p>}{ok && <p style={{ color: 'var(--gd)', fontWeight: 700 }}>{ok}</p>}
     {!prods.length && <p className="err">Tambahkan produk bernama Strawberry, Banana, atau Apple di halaman Products.</p>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 14 }}>
       <div className="card"><label>Product</label><select value={pid} onChange={e => { setPid(e.target.value); setBid('') }}><option value="">-</option>{prods.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <video ref={vid} autoPlay playsInline muted style={{ width: '100%', maxHeight: 300, background: '#111', borderRadius: 8, marginTop: 10, display: live ? 'block' : 'none' }} /><canvas ref={cv} style={{ width: '100%', maxHeight: 300, objectFit: 'contain', background: '#111', borderRadius: 8, marginTop: 10, display: have ? 'block' : 'none' }} />
         <p><button className="btn s" onClick={camOn}>Open Camera</button> <button className="btn s" onClick={capture}>Capture</button> <button className="btn s o" onClick={camOn}>Retake</button> <label className="btn s o" style={{ display: 'inline-block', margin: 0, cursor: 'pointer' }}>Upload Image<input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e.target.files?.[0])} /></label></p><button className="btn" onClick={analyze}>Analyze</button></div>
-      <div className="card"><h3>Result</h3>{!res ? <p>Ambil atau unggah foto, lalu klik Analyze.</p> : <>
+      <div className="card"><h3>Result</h3>{!res ? <Empty text="Ambil atau unggah foto, lalu klik Analyze." size={90} /> : <>
         <p>Suggested grade: <span className={'b ' + res.g}>Grade {res.g}</span><br />Defects: {res.defects.join(', ') || 'None detected'}<br />Date: {new Date().toLocaleDateString('id-ID')}</p>
         {res.doubt && <p className="err">Hasil kurang meyakinkan. Verifikasi manual diperlukan.</p>}
         <label>Verifikasi grade</label><select value={grade} onChange={e => setGrade(e.target.value)}><option>A</option><option>B</option><option>C</option></select>
