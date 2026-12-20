@@ -32,8 +32,8 @@ export default function I() {
     }
     setBusy(false); setNw(null); setFiles([]); load()
   }
-  async function show(r: any) { const urls: string[] = []; for (const i of r.inspection_images) { const { data } = await sb.storage.from('inspection-images').createSignedUrl(i.storage_path, 300); if (data) urls.push(data.signedUrl) } setView({ r, urls }) }
-  const shown = rows.filter(r => (!f.p || r.product_id === f.p) && (!f.g || r.quality_results[0]?.grade === f.g) && (!f.d || r.inspected_at >= f.d))
+  async function show(r: any) { const urls: string[] = []; for (const i of (r.inspection_images || [])) { const { data } = await sb.storage.from('inspection-images').createSignedUrl(i.storage_path, 300); if (data) urls.push(data.signedUrl) } setView({ r, urls }) }
+  const shown = rows.filter(r => (!f.p || r.product_id === f.p) && (!f.g || (r.quality_results || [])[0]?.grade === f.g) && (!f.d || r.inspected_at >= f.d))
   return <><div className="row"><h2>Inspection history</h2><button className="btn" onClick={() => setNw({})}>New inspection</button></div>{err && <p className="err">{err}</p>}
     {nw && <div className="card"><h3>New inspection</h3><p style={{ fontSize: 13 }}>Mode: <b>Demo / verifikasi manual</b>. Grade diisi manual oleh pemeriksa; belum ada model AI terlatih. Foto hanya menunjukkan kondisi visual.</p>
       <label>Product *</label><select onChange={e => setNw({ ...nw, product_id: e.target.value, batch_id: '' })}><option value="">-</option>{prods.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
@@ -44,7 +44,7 @@ export default function I() {
       <p><button className="btn" disabled={busy} onClick={save}>Save Inspection</button> <button className="btn o" onClick={() => setNw(null)}>Batal</button></p></div>}
     <div className="row"><select style={{ width: 160 }} onChange={e => setF({ ...f, p: e.target.value })}><option value="">Semua produk</option>{prods.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select><select style={{ width: 130 }} onChange={e => setF({ ...f, g: e.target.value })}><option value="">Semua grade</option><option>A</option><option>B</option><option>C</option></select><input style={{ width: 160 }} type="date" onChange={e => setF({ ...f, d: e.target.value })} /></div>
     <div className="tw"><table><thead><tr><th>Waktu</th><th>Product</th><th>Batch</th><th>Grade</th><th>Defects</th><th>Mode</th><th>By</th><th></th></tr></thead><tbody>
-      {shown.map(r => <tr key={r.id}><td>{new Date(r.inspected_at).toLocaleString('id-ID')}</td><td>{r.products?.name}</td><td>{r.inventory_batches?.batch_code || '-'}</td><td>{G(r.quality_results[0]?.grade)}</td><td>{(r.quality_results[0]?.defects || []).join(', ') || 'None'}</td><td>{r.analysis_mode === 'demo' ? 'Demo/manual' : 'Model'}</td><td>{r.profiles?.full_name}</td><td><button className="btn s o" onClick={() => show(r)}>View ({r.inspection_images.length})</button></td></tr>)}
+      {shown.map(r => <tr key={r.id}><td>{new Date(r.inspected_at).toLocaleString('id-ID')}</td><td>{r.products?.name}</td><td>{r.inventory_batches?.batch_code || '-'}</td><td>{G((r.quality_results || [])[0]?.grade)}</td><td>{((r.quality_results || [])[0]?.defects || []).join(', ') || 'None'}</td><td>{r.analysis_mode === 'demo' ? 'Demo/manual' : 'Model'}</td><td>{r.profiles?.full_name}</td><td><button className="btn s o" onClick={() => show(r)}>View ({(r.inspection_images || []).length})</button></td></tr>)}
       {!shown.length && <tr><td colSpan={8}><Empty text="Belum ada inspeksi." size={90} /></td></tr>}</tbody></table></div>
     {view && <div className="card"><h3>Detail inspeksi</h3>{view.urls.map((u: string) => <img key={u} src={u} style={{ maxWidth: 260, margin: 4, borderRadius: 8 }} />)}{!view.urls.length && <p>Tidak ada gambar.</p>}<p>ID: {view.r.id}</p><button className="btn o" onClick={() => setView(null)}>Tutup</button></div>}</>
 }
